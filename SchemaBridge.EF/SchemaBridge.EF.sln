@@ -4,8 +4,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchemaBridge.EF", "SchemaBr
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9D1D33E2-3EA6-4122-A3A2-6D7FC6D45AB2}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Samples", "Samples", "{F8DF2AAD-1106-49FA-8907-D1A31DF2958F}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SchemaBridge.EF.Tests", "SchemaBridge.EF.Tests\SchemaBridge.EF.Tests.csproj", "{2642B539-CA61-4B56-8077-8EDC4FA6B86B}"
 EndProject
 Global
