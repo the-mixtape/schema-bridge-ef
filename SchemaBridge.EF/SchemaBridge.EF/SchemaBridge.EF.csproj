@@ -3,6 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net9.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <Authors>Miroslav Korol (the-mixtape)</Authors>
         <Company>the-mixtape</Company>
         <Nullable>enable</Nullable>
