@@ -12,7 +12,7 @@ using CacheModels = SchemaBridge.EF.Tests.OldCachedContext.Cache;
 
 namespace SchemaBridge.EF.Tests;
 
-public class ServiceTests(ITestOutputHelper output)
+public class TransferServiceTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task Execute_TransfersData_FromOldToNew_AndRunsCheckers()

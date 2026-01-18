@@ -3,13 +3,42 @@
     <PropertyGroup>
         <TargetFramework>net9.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
+        <Authors>Miroslav Korol (the-mixtape)</Authors>
+        <Company>the-mixtape</Company>
         <Nullable>enable</Nullable>
+        <RepositoryType>git</RepositoryType>
+        <Copyright>Copyright © 2025 Miroslav Korol (the-mixtape)</Copyright>
+        <PackageProjectUrl>https://github.com/the-mixtape/schema-bridge-ef</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/the-mixtape/schema-bridge-ef</RepositoryUrl>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <Version>9.0.0</Version>
+        <PackageTags>
+            efcore;entity-framework;database-migration;data-migration;microservices;
+            monolith;schema-migration;data-transfer;etl;backend
+        </PackageTags>
+        <Description>
+            SchemaBridge.EF is a lightweight helper library for migrating data between databases
+            when splitting a monolithic system into microservices.
+
+            It provides a structured, resumable transfer pipeline based on Entity Framework,
+            including table transport, optional change-tracking via cache tables,
+            and post-transfer validation.
+
+            The library focuses on safe data migration without one-off scripts,
+            using explicit transporters and checkers instead.
+
+            9.0.0 – Initial release.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="EFCore.BulkExtensions.Core" Version="9.0.2" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.12" />
       <PackageReference Include="morelinq" Version="4.4.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     </ItemGroup>
 
 </Project>
