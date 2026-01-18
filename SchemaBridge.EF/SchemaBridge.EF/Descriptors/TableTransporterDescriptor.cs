@@ -1,10 +1,9 @@
 ﻿namespace SchemaBridge.EF.Descriptors;
 
 /// <summary>
-/// Describes a registered table transporter.
+/// Descriptor for <see cref="Interfaces.ITableTransporter{TId,TOldContext,TNewContext}"/>.
 /// </summary>
 public sealed class TableTransporterDescriptor(Type transporterType, Type idType)
+    : BaseTransporterDescriptor(transporterType, idType)
 {
-    public Type TransporterType { get; } = transporterType ?? throw new ArgumentNullException(nameof(transporterType));
-    public Type IdType { get; } = idType ?? throw new ArgumentNullException(nameof(idType));
 }

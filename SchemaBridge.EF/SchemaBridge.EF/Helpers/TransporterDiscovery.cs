@@ -10,25 +10,120 @@ namespace SchemaBridge.EF.Helpers;
 /// </summary>
 public static class TransporterDiscovery
 {
-    /// <summary>
-    /// Finds all table transporters for the given DbContext pair in all loaded assemblies.
-    /// </summary>
     public static IReadOnlyList<TableTransporterDescriptor> FindTableTransporters<TOldContext, TNewContext>()
         where TOldContext : DbContext
         where TNewContext : DbContext
         => FindTableTransporters<TOldContext, TNewContext>(AppDomain.CurrentDomain.GetAssemblies());
 
-    /// <summary>
-    /// Finds all table transporters for the given DbContext pair in the specified assemblies.
-    /// </summary>
     public static IReadOnlyList<TableTransporterDescriptor> FindTableTransporters<TOldContext, TNewContext>(
         IEnumerable<Assembly> assemblies)
         where TOldContext : DbContext
         where TNewContext : DbContext
-    {
-        var result = new List<TableTransporterDescriptor>();
-        var transporterInterface = typeof(ITableTransporter<,,>);
+        => FindTransportersCore(
+            assemblies,
+            typeof(ITableTransporter<,,>),
+            typeof(TOldContext),
+            typeof(TNewContext),
+            (t, id) => new TableTransporterDescriptor(t, id));
 
+    public static IReadOnlyList<UpdatedCacheTransporterDescriptor> FindUpdatedCacheTransporters<TOldContext,
+        TNewContext>()
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+        => FindUpdatedCacheTransporters<TOldContext, TNewContext>(AppDomain.CurrentDomain.GetAssemblies());
+
+    public static IReadOnlyList<UpdatedCacheTransporterDescriptor> FindUpdatedCacheTransporters<TOldContext,
+        TNewContext>(
+        IEnumerable<Assembly> assemblies)
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+        => FindTransportersCore(
+            assemblies,
+            typeof(IUpdatedCacheTransporter<,,>),
+            typeof(TOldContext),
+            typeof(TNewContext),
+            (t, id) => new UpdatedCacheTransporterDescriptor(t, id));
+
+    public static IReadOnlyList<RemovedCacheTransporterDescriptor> FindRemovedCacheTransporters<TOldContext,
+        TNewContext>()
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+        => FindRemovedCacheTransporters<TOldContext, TNewContext>(AppDomain.CurrentDomain.GetAssemblies());
+
+    public static IReadOnlyList<RemovedCacheTransporterDescriptor> FindRemovedCacheTransporters<TOldContext,
+        TNewContext>(
+        IEnumerable<Assembly> assemblies)
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+        => FindTransportersCore(
+            assemblies,
+            typeof(IRemovedCacheTransporter<,,>),
+            typeof(TOldContext),
+            typeof(TNewContext),
+            (t, id) => new RemovedCacheTransporterDescriptor(t, id));
+
+    public static IReadOnlyList<TableCheckerDescriptor> FindTableCheckers<TOldContext, TNewContext>()
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+        => FindTableCheckers<TOldContext, TNewContext>(AppDomain.CurrentDomain.GetAssemblies());
+
+    public static IReadOnlyList<TableCheckerDescriptor> FindTableCheckers<TOldContext, TNewContext>(
+        IEnumerable<Assembly> assemblies)
+        where TOldContext : DbContext
+        where TNewContext : DbContext
+    {
+        var result = new List<TableCheckerDescriptor>();
+        var checkerInterface = typeof(ITableChecker<,>).MakeGenericType(typeof(TOldContext), typeof(TNewContext));
+
+        foreach (var type in EnumerateTypesSafe(assemblies))
+        {
+            if (type.IsAbstract || type.IsInterface || type.ContainsGenericParameters)
+                continue;
+
+            if (checkerInterface.IsAssignableFrom(type))
+                result.Add(new TableCheckerDescriptor(type));
+        }
+
+        return result;
+    }
+
+    private static IReadOnlyList<TDescriptor> FindTransportersCore<TDescriptor>(
+        IEnumerable<Assembly> assemblies,
+        Type openGenericInterface,
+        Type oldContextType,
+        Type newContextType,
+        Func<Type, Type, TDescriptor> factory)
+    {
+        var result = new List<TDescriptor>();
+
+        foreach (var type in EnumerateTypesSafe(assemblies))
+        {
+            if (type.IsAbstract || type.IsInterface || type.ContainsGenericParameters)
+                continue;
+
+            foreach (var @interface in type.GetInterfaces())
+            {
+                if (!@interface.IsGenericType)
+                    continue;
+
+                if (@interface.GetGenericTypeDefinition() != openGenericInterface)
+                    continue;
+
+                var args = @interface.GetGenericArguments();
+                // <TId, TOldContext, TNewContext>
+                if (args.Length == 3 && args[1] == oldContextType && args[2] == newContextType)
+                {
+                    result.Add(factory(type, args[0]));
+                    break;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static IEnumerable<Type> EnumerateTypesSafe(IEnumerable<Assembly> assemblies)
+    {
         foreach (var assembly in assemblies)
         {
             Type[] types;
@@ -42,32 +137,7 @@ public static class TransporterDiscovery
             }
 
             foreach (var type in types)
-            {
-                if (type.IsAbstract || type.IsInterface)
-                    continue;
-                if (type.ContainsGenericParameters)
-                    continue;
-
-                foreach (var @interface in type.GetInterfaces())
-                {
-                    if (!@interface.IsGenericType)
-                        continue;
-
-                    if (@interface.GetGenericTypeDefinition() != transporterInterface)
-                        continue;
-
-                    var args = @interface.GetGenericArguments();
-                    // ITableTransporter<TId, TOldContext, TNewContext>
-                    if (args[1] == typeof(TOldContext) && args[2] == typeof(TNewContext))
-                    {
-                        var idType = args[0];
-                        result.Add(new TableTransporterDescriptor(type, idType));
-                        break;
-                    }
-                }
-            }
+                yield return type;
         }
-
-        return result;
     }
 }
